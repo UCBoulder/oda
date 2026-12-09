@@ -181,7 +181,8 @@ function oda_form_alter(array &$form, FormStateInterface $form_state, string $fo
 
   // Set defaults on data report nodes for ODA type.
   if ($form_id == "node_data_report_form" || $form_id == "node_data_report_edit_form") {
-    $form['#attached']['library'][] = 'webform/webform.element.choices';
+    // Choices plus oit's shared fixes (dropdown z-index above CKEditor).
+    $form['#attached']['library'][] = 'oit/choices';
     // Group for access report TAC.
     $form['oda_access_group'] = _oda_access_group_details();
     $form['field_oda_report_access']['#group'] = 'oda_access_group';
