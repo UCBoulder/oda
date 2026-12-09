@@ -181,8 +181,7 @@ function oda_form_alter(array &$form, FormStateInterface $form_state, string $fo
 
   // Set defaults on data report nodes for ODA type.
   if ($form_id == "node_data_report_form" || $form_id == "node_data_report_edit_form") {
-    $form['#attached']['library'][] = 'webform/webform.element.select2';
-    $form['#attached']['library'][] = 'oda/oit_data_report_page_form';
+    $form['#attached']['library'][] = 'webform/webform.element.choices';
     // Group for access report TAC.
     $form['oda_access_group'] = _oda_access_group_details();
     $form['field_oda_report_access']['#group'] = 'oda_access_group';
@@ -205,6 +204,22 @@ function oda_form_alter(array &$form, FormStateInterface $form_state, string $fo
     $form['field_oda_peers_ext_org']['#group'] = 'oda_terms';
     $form['field_oda_financial']['#group'] = 'oda_terms';
     $form['field_oda_surveys']['#group'] = 'oda_terms';
+
+    // Enable Choices.js on the multi-select term fields.
+    foreach ([
+      'field_oda_population',
+      'field_oda_level_of_detail',
+      'field_oda_cu_stats',
+      'field_oda_course_data',
+      'field_oda_term',
+      'field_oda_type',
+      'field_oda_academic_terms_covered',
+      'field_oda_demographics',
+      'field_oda_peers_ext_org',
+      'field_oda_surveys',
+    ] as $field_name) {
+      _oda_attach_choices($form, $field_name);
+    }
 
     // If current user is 'oda_super_editors' or 'administrator'.
     $current_user = \Drupal::currentUser();
@@ -285,6 +300,24 @@ function _oda_access_group_details(): array {
     '#open' => 1,
     '#weight' => 99,
   ];
+}
+
+/**
+ * Attach Choices.js to a field's select widget.
+ *
+ * Adds the js-webform-choices class and a data-options attribute so the
+ * webform Choices library initializes the select.
+ *
+ * @param array<string, mixed> $form
+ *   The form array, passed by reference.
+ * @param string $field_name
+ *   The machine name of the field whose widget should be enhanced.
+ */
+function _oda_attach_choices(array &$form, string $field_name): void {
+  if (isset($form[$field_name]['widget'])) {
+    $form[$field_name]['widget']['#attributes']['class'][] = 'js-webform-choices';
+    $form[$field_name]['widget']['#attributes']['data-options'] = json_encode(['searchResultLimit' => 10]);
+  }
 }
 
 /**
