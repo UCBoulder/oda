@@ -8,9 +8,15 @@ node_page:
   css:
     theme:
       css/node-page.css: {}
+  dependencies:
+    - core/drupal
+    - core/jquery
 data_report_layout:
   js:
     js/data_report_layout.js: {}
+  dependencies:
+    - core/drupal
+    - core/jquery
 oda_front:
   js:
     js/oda_front.js: {}
